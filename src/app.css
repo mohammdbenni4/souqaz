@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Souq AZ — design tokens & global styles
+   Light theme. Palette is the logo's: deep navy type on warm off-white,
+   with signal orange used as light (blooms, seams, chips) rather than fill.
+   ========================================================================== */
+
+:root {
+  /* Brand — straight from the logo */
+  --navy: #2b4272;
+  --orange: #ea7a2c;
+  --cream: #f7f6f1;
+
+  /* Navy scale — type and depth */
+  --navy-900: #101c3a;
+  --navy-800: #16264c;
+  --navy-700: #1e3260;
+  --navy-600: #24396a;
+  --navy-500: var(--navy);
+  --navy-400: #4a5b7d;
+  --navy-300: #7a88a3;
+  --navy-200: #b3bdd0;
+
+  /* Orange scale */
+  --orange-600: #d9651a;
+  --orange-500: var(--orange);
+  --orange-400: #f59248;
+  --orange-300: #ffb27a;
+  --orange-100: #ffe6d1;
+
+  /* Surfaces */
+  --paper: #f7f6f1;
+  --paper-hi: #fdfcfa;
+  --paper-lo: #efece4;
+  --card: #ffffff;
+
+  /* Text */
+  --text: var(--navy-800);
+  --text-soft: var(--navy-400);
+  --text-dim: var(--navy-300);
+
+  /* Type */
+  --font-ar: 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-lat: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-ar);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100%;
+  min-height: 100svh;
+}
+
+/* The scene is decorative; never let it produce a scrollbar. */
+body::-webkit-scrollbar {
+  width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--orange-500);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Latin runs inside Arabic copy keep the geometric face + LTR direction. */
+.lat {
+  font-family: var(--font-lat);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
