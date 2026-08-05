@@ -37,6 +37,10 @@
     place-items: center;
     min-height: 2.4em;
     width: 100%;
+    /* The entrance lives here, not in the parent. Driving a child's base
+       opacity from App via :global left this stuck at 0. */
+    opacity: 0;
+    animation: teasers-in 1.1s var(--ease-out) 3.1s forwards;
   }
 
   .phrase {
@@ -49,6 +53,17 @@
     text-align: center;
     text-wrap: balance;
     animation: phrase-in 0.72s var(--ease-out) both;
+  }
+
+  @keyframes teasers-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @keyframes phrase-in {
@@ -65,6 +80,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .teasers {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
     .phrase {
       animation: none;
     }

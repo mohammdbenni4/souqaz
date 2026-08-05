@@ -75,11 +75,13 @@
     <Teasers />
   </section>
 
+  <!-- Signature cluster: pinned to the corner, deliberately quiet. The WhatsApp
+       button leads so it lands in the very corner under an RTL flow. -->
   <footer class="footer">
+    <WhatsAppButton />
     <p class="credit">
       مبرمج ومملوك لـ <span class="lat owner">{OWNER}</span>
     </p>
-    <WhatsAppButton />
   </footer>
 </main>
 
@@ -90,7 +92,8 @@
 
     position: relative;
     display: grid;
-    grid-template-rows: 1fr auto;
+    /* One row — the signature cluster is pinned to the viewport, not stacked. */
+    grid-template-rows: 1fr;
     min-height: 100svh;
     overflow: hidden;
     background:
@@ -194,12 +197,19 @@
     background:
       radial-gradient(
         58% 100% at 50% 0%,
-        rgba(234, 122, 44, 0.2),
+        rgba(234, 122, 44, 0.18),
         rgba(234, 122, 44, 0.05) 45%,
         transparent 74%
       ),
-      linear-gradient(180deg, rgba(43, 66, 114, 0.11), transparent 72%);
-    filter: blur(10px);
+      /* Starts transparent and deepens downward. Beginning at full alpha put a
+         hard horizontal seam across the page at this layer's top edge. */
+      linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(43, 66, 114, 0.05) 55%,
+        rgba(43, 66, 114, 0.11) 100%
+      );
+    filter: blur(14px);
     opacity: 0;
     transform: translate3d(calc(var(--px) * 10px), 0, 0);
     animation: fade-in 2.8s var(--ease-out) 1.5s forwards;
@@ -210,8 +220,8 @@
   .scrim {
     background: radial-gradient(
       48% 42% at 50% 58%,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(253, 252, 250, 0.66) 44%,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(253, 252, 250, 0.56) 44%,
       transparent 74%
     );
   }
@@ -240,7 +250,9 @@
     align-items: center;
     justify-content: center;
     gap: clamp(0.5rem, 1.6vh, 1rem);
-    padding: clamp(2rem, 6vh, 4rem) 1.25rem 1rem;
+    /* Bottom padding keeps the teaser line clear of the pinned corner cluster
+       on short viewports. */
+    padding: clamp(2rem, 6vh, 4rem) 1.25rem clamp(3rem, 8vh, 4.5rem);
     text-align: center;
     transform: translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
   }
@@ -249,7 +261,8 @@
     margin: clamp(0.6rem, 2.4vh, 1.4rem) 0 0;
     font-size: clamp(3.4rem, 15vw, 8.5rem);
     font-weight: 900;
-    line-height: 0.95;
+    /* Room for the tanween above the alef — 0.95 clipped it. */
+    line-height: 1.1;
     letter-spacing: -0.01em;
     opacity: 0;
     animation: headline-in 1.4s var(--ease-out) 2s forwards;
@@ -294,33 +307,27 @@
     animation: rise-in 1.1s var(--ease-out) 2.75s forwards;
   }
 
-  /* Teasers fade in a beat after the subtitle. */
-  .banner :global(.teasers) {
-    opacity: 0;
-    animation: rise-in 1.1s var(--ease-out) 3.1s forwards;
-  }
-
   /* ---------- footer ---------- */
 
   .footer {
-    position: relative;
-    z-index: 1;
+    position: fixed;
+    z-index: 3;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.9rem 1.5rem;
-    padding: 1.4rem 1.25rem clamp(1.4rem, 4vh, 2.2rem);
-    border-top: 1px solid rgba(43, 66, 114, 0.1);
-    background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.75));
+    gap: 0.5rem;
     opacity: 0;
     animation: rise-in 1.2s var(--ease-out) 3.5s forwards;
   }
 
   .credit {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.63rem;
     font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
     color: var(--text-dim);
   }
   .owner {
@@ -413,8 +420,7 @@
     .floor,
     .headline,
     .sub,
-    .footer,
-    .banner :global(.teasers) {
+    .footer {
       opacity: 1;
       animation: none;
       transform: none;

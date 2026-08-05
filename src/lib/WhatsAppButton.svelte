@@ -4,7 +4,14 @@
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 </script>
 
-<a class="wa" {href} target="_blank" rel="noopener noreferrer">
+<a
+  class="wa"
+  {href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="تواصل معنا عبر واتساب"
+  title="تواصل معنا عبر واتساب"
+>
   <span class="ring" aria-hidden="true"></span>
 
   <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
@@ -14,27 +21,28 @@
     />
   </svg>
 
-  <span class="label">تواصل معنا</span>
+  <!-- The visible button is icon-only; the name still reaches assistive tech
+       and search, so nothing is lost by dropping the visual label. -->
+  <span class="sr-only">تواصل معنا</span>
 </a>
 
 <style>
+  /* Icon-only chip sized for the corner. 30px keeps it discreet while still
+     clearing a comfortable tap on touch — see the coarse-pointer bump below. */
   .wa {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.66rem 1.4rem;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
     border-radius: 99px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: linear-gradient(135deg, var(--orange-400), var(--orange-600));
     color: #fff;
-    font-family: var(--font-ar);
-    font-size: 1rem;
-    font-weight: 700;
     text-decoration: none;
-    white-space: nowrap;
     box-shadow:
-      0 10px 26px rgba(234, 122, 44, 0.32),
+      0 6px 16px rgba(234, 122, 44, 0.3),
       inset 0 1px 0 rgba(255, 255, 255, 0.28);
     transition:
       transform 0.35s var(--ease-out),
@@ -43,30 +51,37 @@
   }
 
   .wa:hover {
-    transform: translateY(-2px);
+    transform: translateY(-2px) scale(1.06);
     filter: brightness(1.06);
     box-shadow:
-      0 16px 34px rgba(234, 122, 44, 0.42),
+      0 10px 22px rgba(234, 122, 44, 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.34);
   }
   .wa:active {
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 
   .glyph {
-    width: 20px;
-    height: 20px;
+    width: 15px;
+    height: 15px;
     flex: none;
   }
 
-  .label {
-    line-height: 1;
+  @media (pointer: coarse) {
+    .wa {
+      width: 38px;
+      height: 38px;
+    }
+    .glyph {
+      width: 19px;
+      height: 19px;
+    }
   }
 
   /* Quiet halo so the CTA stays findable without shouting. */
   .ring {
     position: absolute;
-    inset: -3px;
+    inset: -2px;
     border-radius: 99px;
     border: 1px solid rgba(245, 146, 72, 0.55);
     opacity: 0;
@@ -82,7 +97,7 @@
     60%,
     100% {
       opacity: 0;
-      transform: scale(1.16);
+      transform: scale(1.42);
     }
   }
 

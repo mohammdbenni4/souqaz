@@ -6,10 +6,15 @@
    * camera: `rotateY(θ) translateZ(-R)` puts each card at depth R·cosθ and
    * angles it back toward the middle, so the arc is concave — the outer cards
    * come forward and wrap around the viewer.
+   *
+   * The ring is *closed*: COUNT × STEP = 360°, so it can rotate forever and a
+   * new card always walks in from the right as one leaves on the left. Only the
+   * back half of the cylinder faces the camera; the rest is culled by
+   * backface-visibility, so we paint ~10 panels, not 20.
    */
 
-  const COUNT = 7;
-  const STEP = 15; // degrees between cards
+  const STEP = 18; // degrees between cards
+  const COUNT = 360 / STEP; // 20 — must stay an integer for a seamless loop
 
   // Deterministic skeleton shapes — no RNG, so the wall looks identical
   // on every load and can be art-directed by editing this table.
@@ -20,33 +25,49 @@
     { lines: [55, 72, 48], tall: false, chip: 42 },
     { lines: [78, 44, 62], tall: true, chip: 50 },
     { lines: [64, 86, 46], tall: false, chip: 36 },
-    { lines: [70, 50, 74], tall: true, chip: 44 }
+    { lines: [70, 50, 74], tall: true, chip: 44 },
+    { lines: [58, 76, 52], tall: false, chip: 40 },
+    { lines: [85, 48, 66], tall: true, chip: 32 },
+    { lines: [62, 82, 44], tall: false, chip: 48 },
+    { lines: [74, 56, 70], tall: true, chip: 36 },
+    { lines: [66, 88, 50], tall: false, chip: 44 },
+    { lines: [80, 46, 64], tall: true, chip: 42 },
+    { lines: [56, 74, 54], tall: false, chip: 38 },
+    { lines: [76, 60, 72], tall: true, chip: 46 },
+    { lines: [68, 84, 42], tall: false, chip: 34 },
+    { lines: [83, 50, 58], tall: true, chip: 48 },
+    { lines: [61, 78, 56], tall: false, chip: 40 },
+    { lines: [71, 54, 76], tall: true, chip: 36 },
+    { lines: [59, 81, 47], tall: false, chip: 43 }
   ].slice(0, COUNT);
-
-  const mid = (COUNT - 1) / 2;
 </script>
 
 <div class="wall" aria-hidden="true">
   <div class="rig">
-    {#each cards as card, i}
-      {@const angle = (i - mid) * STEP}
-      <div
-        class="card"
-        class:tall={card.tall}
-        style="--angle:{angle}deg; --i:{i}; --dist:{Math.abs(i - mid)};"
-      >
-        <div class="screen">
-          <div class="thumb"></div>
-          <div class="rows">
-            {#each card.lines as w, j}
-              <span class="row" style="--w:{w}%; --j:{j}"></span>
-            {/each}
+    <div class="ring">
+      {#each cards as card, i}
+        {@const angle = i * STEP}
+        <!-- shortest way round to the front of the arc, so the entrance fans
+             out from the centre instead of running left-to-right -->
+        {@const slot = Math.min(i, COUNT - i)}
+        <div
+          class="card"
+          class:tall={card.tall}
+          style="--angle:{angle}deg; --slot:{slot};"
+        >
+          <div class="screen">
+            <div class="thumb"></div>
+            <div class="rows">
+              {#each card.lines as w, j}
+                <span class="row" style="--w:{w}%; --j:{j}"></span>
+              {/each}
+            </div>
+            <div class="chip" style="--cw:{card.chip}%"></div>
           </div>
-          <div class="chip" style="--cw:{card.chip}%"></div>
+          <div class="sweep"></div>
         </div>
-        <div class="sweep"></div>
-      </div>
-    {/each}
+      {/each}
+    </div>
   </div>
 </div>
 
@@ -60,25 +81,36 @@
     /* Shifting the vantage point with the pointer parallaxes the arc in true
        3D — the outer panels swing far more than the centre ones. */
     perspective-origin: calc(50% + var(--px, 0) * 7%) 46%;
-    /* Keep the middle of the arc quiet so the logo/headline stay readable. */
-    -webkit-mask-image: radial-gradient(
-      66% 56% at 50% 62%,
-      transparent 0%,
-      rgba(0, 0, 0, 0.3) 34%,
-      #000 62%
-    );
-    mask-image: radial-gradient(
-      66% 56% at 50% 62%,
-      transparent 0%,
-      rgba(0, 0, 0, 0.3) 34%,
-      #000 62%
-    );
+    /* Two masks, intersected: the radial keeps the middle of the arc quiet so
+       the logo/headline stay readable, the linear dissolves cards at the left
+       and right edges so the drift has no hard entry/exit. */
+    -webkit-mask-image:
+      radial-gradient(50% 46% at 50% 64%, transparent 0%, rgba(0, 0, 0, 0.38) 36%, #000 68%),
+      linear-gradient(90deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+    mask-image:
+      radial-gradient(50% 46% at 50% 64%, transparent 0%, rgba(0, 0, 0, 0.38) 36%, #000 68%),
+      linear-gradient(90deg, transparent 0%, #000 11%, #000 89%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .rig {
+    /* --r is the arc radius. At 690px with an 18° step the cards sit 216px
+       apart — their own width plus a ~60px gap — so the wall reads as a row of
+       separate lit panels rather than one continuous band. */
+    --r: 690px;
+
     position: relative;
     transform-style: preserve-3d;
-    transform: translateY(-6vh) translateZ(680px) rotateX(4deg);
+    transform: translateY(-7vh) translateZ(600px) rotateX(4deg);
+  }
+
+  /* The turntable. One full revolution per cycle; because the ring is closed,
+     the loop point is invisible. Positive rotateY carries cards to the left. */
+  .ring {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: drift 132s linear 2.2s infinite;
   }
 
   .card {
@@ -90,13 +122,17 @@
     margin: -98px 0 0 -78px;
     /* Deliberately flat: .screen and .sweep are coplanar, so preserve-3d here
        would z-fight them. The card renders as one flat panel in the 3D rig. */
-    transform: rotateY(var(--angle)) translateZ(-820px);
+    transform: rotateY(var(--angle)) translateZ(calc(-1 * var(--r)));
+    /* The front half of the cylinder is behind the camera-facing half and
+       turned away from it — culling it keeps the paint cost at ~10 panels. */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
     opacity: 0;
     animation:
       card-in 1.5s var(--ease-out) forwards,
       card-float 8s var(--ease-in-out) infinite;
     /* fan out from the centre of the arc */
-    animation-delay: calc(160ms * var(--dist)), calc(1.8s + 400ms * var(--i));
+    animation-delay: calc(150ms * var(--slot)), calc(1.8s + 380ms * var(--slot));
   }
   .card.tall {
     height: 232px;
@@ -177,18 +213,24 @@
     );
     transform: translateX(-100%);
     animation: sweep 9s var(--ease-in-out) infinite;
-    animation-delay: calc(2.4s + 700ms * var(--i));
+    animation-delay: calc(2.4s + 700ms * var(--slot));
+  }
+
+  @keyframes drift {
+    to {
+      transform: rotateY(360deg);
+    }
   }
 
   @keyframes card-in {
     0% {
       opacity: 0;
-      transform: rotateY(var(--angle)) translateZ(-1500px) scale(0.7);
+      transform: rotateY(var(--angle)) translateZ(calc(-2 * var(--r))) scale(0.7);
       filter: blur(14px);
     }
     100% {
       opacity: 1;
-      transform: rotateY(var(--angle)) translateZ(-820px) scale(1);
+      transform: rotateY(var(--angle)) translateZ(calc(-1 * var(--r))) scale(1);
       filter: blur(0);
     }
   }
@@ -196,10 +238,10 @@
   @keyframes card-float {
     0%,
     100% {
-      transform: rotateY(var(--angle)) translateZ(-820px) translateY(0);
+      transform: rotateY(var(--angle)) translateZ(calc(-1 * var(--r))) translateY(0);
     }
     50% {
-      transform: rotateY(var(--angle)) translateZ(-820px) translateY(-14px);
+      transform: rotateY(var(--angle)) translateZ(calc(-1 * var(--r))) translateY(-14px);
     }
   }
 
@@ -216,19 +258,22 @@
 
   @media (max-width: 900px) {
     .rig {
-      transform: translateY(-8vh) translateZ(760px) rotateX(4deg) scale(0.82);
+      transform: translateY(-8vh) translateZ(600px) rotateX(4deg) scale(0.82);
     }
   }
   @media (max-width: 560px) {
     .rig {
-      transform: translateY(-9vh) translateZ(820px) rotateX(4deg) scale(0.64);
+      transform: translateY(-9vh) translateZ(600px) rotateX(4deg) scale(0.6);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .ring {
+      animation: none;
+    }
     .card {
       opacity: 1;
-      transform: rotateY(var(--angle)) translateZ(-820px);
+      transform: rotateY(var(--angle)) translateZ(calc(-1 * var(--r)));
     }
     .sweep {
       display: none;
