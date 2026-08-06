@@ -4,6 +4,7 @@
   import AdWall from './lib/AdWall.svelte';
   import Particles from './lib/Particles.svelte';
   import Teasers from './lib/Teasers.svelte';
+  import Doodles from './lib/Doodles.svelte';
   import WhatsAppButton from './lib/WhatsAppButton.svelte';
   import { OWNER } from './config.js';
 
@@ -51,6 +52,8 @@
 <main class="stage" bind:this={stage}>
   <!-- ---------- atmosphere ---------- -->
   <div class="scene" aria-hidden="true">
+    <!-- Bottom-most layer: everything else washes over the wallpaper. -->
+    <Doodles />
     <div class="skyglow"></div>
     <div class="rays"></div>
     <div class="wall-layer"><AdWall /></div>
@@ -73,12 +76,12 @@
     <p class="sub">منصّة الإعلانات المبوّبة</p>
 
     <Teasers />
+
+    <WhatsAppButton />
   </section>
 
-  <!-- Signature cluster: pinned to the corner, deliberately quiet. The WhatsApp
-       button leads so it lands in the very corner under an RTL flow. -->
+  <!-- Signature line: pinned to the corner, deliberately quiet. -->
   <footer class="footer">
-    <WhatsAppButton />
     <p class="credit">
       مبرمج ومملوك لـ <span class="lat owner">{OWNER}</span>
     </p>
@@ -92,7 +95,8 @@
 
     position: relative;
     display: grid;
-    /* One row — the signature cluster is pinned to the viewport, not stacked. */
+    /* One row: the banner owns the viewport. The signature line is pinned to
+       the viewport, not stacked. */
     grid-template-rows: 1fr;
     min-height: 100svh;
     overflow: hidden;
@@ -250,10 +254,10 @@
     align-items: center;
     justify-content: center;
     gap: clamp(0.5rem, 1.6vh, 1rem);
-    /* Bottom padding keeps the teaser line clear of the pinned corner cluster
-       on short viewports; the side padding respects notch insets in landscape. */
-    padding: clamp(2rem, 6vh, 4rem) max(1.25rem, env(safe-area-inset-right))
-      clamp(3rem, 8vh, 4.5rem) max(1.25rem, env(safe-area-inset-left));
+    /* Bottom padding keeps the CTA clear of the pinned credit line on short
+       viewports; the side padding respects notch insets in landscape. */
+    padding: clamp(1.25rem, 4vh, 2.5rem) max(1.25rem, env(safe-area-inset-right))
+      clamp(2.75rem, 7vh, 4rem) max(1.25rem, env(safe-area-inset-left));
     text-align: center;
     transform: translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
   }
@@ -316,12 +320,10 @@
     position: fixed;
     z-index: 3;
     right: max(0.75rem, env(safe-area-inset-right));
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    bottom: max(0.7rem, env(safe-area-inset-bottom));
     opacity: 0;
-    animation: rise-in 1.2s var(--ease-out) 3.5s forwards;
+    /* Lands after the CTA — the last thing to arrive should be the quietest. */
+    animation: rise-in 1.2s var(--ease-out) 4.2s forwards;
   }
 
   .credit {
@@ -433,9 +435,6 @@
     }
     .credit {
       font-size: 0.58rem;
-    }
-    .footer {
-      gap: 0.4rem;
     }
   }
 
