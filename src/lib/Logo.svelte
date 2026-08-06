@@ -455,4 +455,41 @@
       animation: none;
     }
   }
+
+  /* ---------- responsive ---------- */
+
+  /* The mark carries a lot of fine detail (6px screen rows, a 4.5px arrow).
+     Below ~260px wide those stop resolving, so the logo steps down in size
+     rather than scaling to mush. */
+  @media (max-width: 560px) {
+    .logo {
+      width: min(272px, 68vw);
+      gap: 0.15rem;
+    }
+    .crest {
+      font-size: clamp(1.55rem, 7vw, 2.1rem);
+      gap: clamp(0.4rem, 2.6vw, 0.7rem);
+    }
+  }
+
+  @media (max-width: 380px) {
+    .logo {
+      width: 70vw;
+    }
+    .crest {
+      font-size: 1.45rem;
+    }
+  }
+
+  /* Landscape phones: the logo competes with the headline for height, so it
+     gives way. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .logo {
+      width: min(250px, 38vw);
+      gap: 0.1rem;
+    }
+    .crest {
+      font-size: clamp(1.3rem, 5.5vh, 1.9rem);
+    }
+  }
 </style>

@@ -27,8 +27,8 @@
 </a>
 
 <style>
-  /* Icon-only chip sized for the corner. 30px keeps it discreet while still
-     clearing a comfortable tap on touch — see the coarse-pointer bump below. */
+  /* Icon-only chip sized for the corner. 30px keeps it discreet on desktop;
+     touch gets the full 44px target via the coarse-pointer rule below. */
   .wa {
     position: relative;
     display: inline-flex;
@@ -37,28 +37,29 @@
     width: 30px;
     height: 30px;
     border-radius: 99px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: linear-gradient(135deg, var(--orange-400), var(--orange-600));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, var(--wa-500), var(--wa-700));
     color: #fff;
     text-decoration: none;
     box-shadow:
-      0 6px 16px rgba(234, 122, 44, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      0 6px 16px rgba(11, 127, 67, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
     transition:
       transform 0.35s var(--ease-out),
       box-shadow 0.35s var(--ease-out),
       filter 0.35s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
   }
 
   .wa:hover {
     transform: translateY(-2px) scale(1.06);
-    filter: brightness(1.06);
+    filter: brightness(1.07);
     box-shadow:
-      0 10px 22px rgba(234, 122, 44, 0.42),
-      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+      0 10px 22px rgba(11, 127, 67, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
   }
   .wa:active {
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(0.96);
   }
 
   .glyph {
@@ -67,14 +68,16 @@
     flex: none;
   }
 
+  /* Apple's and Google's floor for a tap target. The visual chip stays modest;
+     the hit area is what grows. */
   @media (pointer: coarse) {
     .wa {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
     }
     .glyph {
-      width: 19px;
-      height: 19px;
+      width: 21px;
+      height: 21px;
     }
   }
 
@@ -83,7 +86,7 @@
     position: absolute;
     inset: -2px;
     border-radius: 99px;
-    border: 1px solid rgba(245, 146, 72, 0.55);
+    border: 1px solid rgba(37, 211, 102, 0.7);
     opacity: 0;
     animation: ping 3.6s var(--ease-out) 3s infinite;
     pointer-events: none;

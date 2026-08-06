@@ -256,6 +256,9 @@
     }
   }
 
+  /* The whole rig scales as one unit rather than the radius scaling alone —
+     that keeps the card-to-gap ratio identical at every size, which is the
+     only way a closed ring can shrink without the panels colliding. */
   @media (max-width: 900px) {
     .rig {
       transform: translateY(-8vh) translateZ(600px) rotateX(4deg) scale(0.82);
@@ -263,7 +266,24 @@
   }
   @media (max-width: 560px) {
     .rig {
-      transform: translateY(-9vh) translateZ(600px) rotateX(4deg) scale(0.6);
+      transform: translateY(-7vh) translateZ(600px) rotateX(4deg) scale(0.58);
+    }
+    /* Narrower viewport, so the centre clearing has to be tighter or the two
+       flanking cards get masked out entirely. */
+    .wall {
+      -webkit-mask-image:
+        radial-gradient(42% 34% at 50% 60%, transparent 0%, rgba(0, 0, 0, 0.42) 40%, #000 72%),
+        linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      mask-image:
+        radial-gradient(42% 34% at 50% 60%, transparent 0%, rgba(0, 0, 0, 0.42) 40%, #000 72%),
+        linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+    }
+  }
+
+  /* Landscape phones are wide and short — pull the arc up out of the copy. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .rig {
+      transform: translateY(-4vh) translateZ(600px) rotateX(4deg) scale(0.5);
     }
   }
 

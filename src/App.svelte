@@ -251,15 +251,18 @@
     justify-content: center;
     gap: clamp(0.5rem, 1.6vh, 1rem);
     /* Bottom padding keeps the teaser line clear of the pinned corner cluster
-       on short viewports. */
-    padding: clamp(2rem, 6vh, 4rem) 1.25rem clamp(3rem, 8vh, 4.5rem);
+       on short viewports; the side padding respects notch insets in landscape. */
+    padding: clamp(2rem, 6vh, 4rem) max(1.25rem, env(safe-area-inset-right))
+      clamp(3rem, 8vh, 4.5rem) max(1.25rem, env(safe-area-inset-left));
     text-align: center;
     transform: translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
   }
 
   .headline {
     margin: clamp(0.6rem, 2.4vh, 1.4rem) 0 0;
-    font-size: clamp(3.4rem, 15vw, 8.5rem);
+    /* Sized off the *smaller* axis so the word can't outgrow a short landscape
+       viewport the way a pure-vw clamp did. */
+    font-size: clamp(2.9rem, min(14vw, 20vh), 8.5rem);
     font-weight: 900;
     /* Room for the tanween above the alef — 0.95 clipped it. */
     line-height: 1.1;
@@ -406,9 +409,54 @@
     }
   }
 
+  /* ---------- responsive ---------- */
+
+  @media (max-width: 700px) {
+    /* A blurred, full-viewport conic gradient rotating forever is the single
+       most expensive thing on the page. Keep the look, drop the rotation —
+       it's barely legible at this size anyway. */
+    .rays {
+      filter: blur(4px);
+      animation: fade-in 3.4s var(--ease-out) 1.2s forwards;
+    }
+  }
+
   @media (max-width: 560px) {
     .horizon {
       bottom: 30%;
+    }
+    .sub {
+      font-size: clamp(1rem, 4.4vw, 1.2rem);
+    }
+    .rule {
+      width: min(200px, 46vw);
+    }
+    .credit {
+      font-size: 0.58rem;
+    }
+    .footer {
+      gap: 0.4rem;
+    }
+  }
+
+  /* Landscape phones: height, not width, is the constraint. Everything
+     tightens vertically so the banner still fits above the fold. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .banner {
+      gap: 0.25rem;
+      padding-top: 0.75rem;
+      padding-bottom: 3.25rem;
+    }
+    .headline {
+      margin-top: 0.35rem;
+      font-size: clamp(2rem, 11vh, 3.6rem);
+    }
+    .sub {
+      font-size: 1rem;
+    }
+    .horizon,
+    .floor {
+      display: none;
     }
   }
 

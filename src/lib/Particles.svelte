@@ -79,6 +79,15 @@
     }
   }
 
+  /* Half the field on phones. At this size the motes read as texture, not
+     individual particles, so thinning them costs nothing visually and halves
+     the number of independently animating layers. */
+  @media (max-width: 560px) {
+    .mote:nth-child(2n) {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .motes {
       display: none;
