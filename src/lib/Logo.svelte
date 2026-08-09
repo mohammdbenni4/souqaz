@@ -8,14 +8,21 @@
    * single 284×158 viewBox:
    *
    *   ≡  [phone]  S o u q
-   *               A  ⌒→  Z
+   *                 A Z
+   *                 ╰──→
    *
-   * The A and the Z are set flush to the wordmark's own edges — textLength
-   * pins "Souq" to exactly 126 units, so the two lines stay justified as a
-   * block even if Poppins hasn't loaded yet — and the decorative diamond that
-   * used to sit between them is gone. In its place is the actual idea: a curve
-   * running A → Z, navy where the A is and orange where the Z is. Everything,
-   * from A to Z.
+   * textLength pins "Souq" to exactly 126 units (156→282), so the wordmark's
+   * centre is always x=219 whether or not Poppins has loaded. The A and the Z
+   * are hung off that centre from opposite sides — the A anchored `end` at
+   * 218, the Z anchored `start` at 220 — which makes their advance widths butt
+   * together exactly the way "AZ" would if it were typed as one word, in any
+   * font, with 2 units of tracking held open between them. Doing it that way
+   * rather than by hardcoding two x positions means the pair can never drift
+   * apart or overlap on a fallback face.
+   *
+   * Under them sits the actual idea: a smile leaving the foot of the A and
+   * rising into a point aimed back up at the Z. Navy where the A is, orange
+   * where the Z is. Everything, from A to Z.
    */
   let { delay = 0 } = $props();
 </script>
@@ -31,19 +38,21 @@
       </linearGradient>
 
       <!-- Letter fills are shaded top-to-bottom so the pair has weight without
-           needing an outline. Each averages out to its brand tone. -->
-      <linearGradient id="logo-a" gradientUnits="userSpaceOnUse" x1="156" y1="96" x2="186" y2="128">
+           needing an outline. Each averages out to its brand tone, and each is
+           laid across its own glyph box — cap line 98 down to baseline 126. -->
+      <linearGradient id="logo-a" gradientUnits="userSpaceOnUse" x1="191" y1="98" x2="218" y2="126">
         <stop offset="0%" stop-color="#344d80" />
         <stop offset="100%" stop-color="#1b2f5b" />
       </linearGradient>
-      <linearGradient id="logo-z" gradientUnits="userSpaceOnUse" x1="254" y1="96" x2="284" y2="128">
+      <linearGradient id="logo-z" gradientUnits="userSpaceOnUse" x1="220" y1="98" x2="245" y2="126">
         <stop offset="0%" stop-color="#f59248" />
         <stop offset="100%" stop-color="#d9651a" />
       </linearGradient>
 
-      <!-- The journey itself. Laid along the chord of the arc rather than the
-           bounding box, so the colour turns over exactly as the curve does. -->
-      <linearGradient id="logo-arrow" gradientUnits="userSpaceOnUse" x1="190" y1="119" x2="252" y2="102">
+      <!-- The journey itself. Laid along the chord of the swoosh rather than
+           the bounding box, so the colour turns over exactly as the curve
+           does — navy under the A, orange as it reaches the Z. -->
+      <linearGradient id="logo-arrow" gradientUnits="userSpaceOnUse" x1="191" y1="137" x2="248" y2="132">
         <stop offset="0%" stop-color="#2b4272" />
         <stop offset="100%" stop-color="#ea7a2c" />
       </linearGradient>
@@ -92,20 +101,27 @@
       <tspan>Sou</tspan><tspan class="accent-fill">q</tspan>
     </text>
 
-    <!-- A and Z pinned to the wordmark's left and right edges -->
-    <text class="az-letter a" x="156" y="126" text-anchor="start" direction="ltr">A</text>
-    <text class="az-letter z" x="282" y="126" text-anchor="end" direction="ltr">Z</text>
+    <!-- "AZ", set as one word about the wordmark's centre at x=219. The two
+         anchors meet there, so the glyphs kern themselves. -->
+    <text class="az-letter a" x="218" y="126" text-anchor="end" direction="ltr">A</text>
+    <text class="az-letter z" x="220" y="126" text-anchor="start" direction="ltr">Z</text>
 
-    <!-- A → Z: the arc leaves the foot of the A, rises to the cap line and
-         lands pointing down into the Z. Shaft and head are separate paths so
-         the head can arrive only once the line has finished drawing, and so
-         the arc keeps clear of the "q" descender directly above it. -->
+    <!-- A → Z: the swoosh runs *under* the pair — it leaves the foot of the A,
+         dips, and comes back up into a point that overshoots the Z and turns
+         to aim at it, so the two letters sit on top of their own journey
+         rather than being separated by it. Shaft and head are separate paths
+         so the head can arrive only once the line has finished drawing.
+           tip (248,132), tangent there = (20,−15) → legs struck at ±35° off
+           the reverse of that, 9 long. -->
     <g class="arrow" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-      <path class="shaft" pathLength="1" d="M190 119 C 203 97, 233 93, 250 108" />
-      <path class="head" d="M234.2 104.7 L250 108 L244.8 92.7" />
-      <!-- a single glint that runs the length of the arc now and then — the
-           old monogram's spark, put to work -->
-      <path class="glint" pathLength="1" d="M190 119 C 203 97, 233 93, 250 108" />
+      <path class="shaft" pathLength="1" d="M191 137 C 204 146, 228 147, 248 132" />
+      <path class="head" d="M239 132.29 L248 132 L245.2 140.55" />
+      <!-- The journey, on a loop: a spark leaves the A, rides the arc, and
+           lands on the Z — the trail is a dash running the same path at the
+           same speed, so the two read as one comet rather than two effects.
+           The A kicks as it departs, the head and the Z answer as it arrives. -->
+      <path class="glint" pathLength="1" d="M191 137 C 204 146, 228 147, 248 132" />
+      <circle class="spark" cx="0" cy="0" r="3.4" />
     </g>
   </svg>
 </div>
@@ -195,6 +211,11 @@
     stroke: #ffd0a4;
     stroke-width: 6;
   }
+  .spark {
+    fill: #fff3e6;
+    stroke: var(--orange-500);
+    stroke-width: 2.4;
+  }
 
   /* ---- entrance choreography ---- */
 
@@ -250,13 +271,21 @@
     transform-box: fill-box;
     transform-origin: center;
   }
+  /* Each letter also carries a loop animation on the journey's clock: the A
+     recoils as the spark leaves it, the Z lights up as the spark lands. Both
+     start after the entrance has settled, and only touch transform/filter, so
+     the entrance's `forwards` opacity still holds underneath. */
   .az-letter.a {
-    animation: az-in-left 1s var(--ease-out) forwards;
-    animation-delay: calc(var(--base-delay) + 1.7s);
+    animation:
+      az-in-left 1s var(--ease-out) forwards,
+      a-depart 6.4s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--base-delay) + 1.7s), calc(var(--base-delay) + 4s);
   }
   .az-letter.z {
-    animation: az-in-right 1s var(--ease-out) forwards;
-    animation-delay: calc(var(--base-delay) + 1.85s);
+    animation:
+      az-in-right 1s var(--ease-out) forwards,
+      z-arrive 6.4s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--base-delay) + 1.85s), calc(var(--base-delay) + 4s);
   }
 
   /* Then the line is drawn between them, and only then does it get its point. */
@@ -270,18 +299,35 @@
     opacity: 0;
     transform-box: fill-box;
     /* the tip, which is also where the shaft ends — the point unfolds out of
-       the line rather than appearing beside it */
-    transform-origin: 100% 100%;
-    animation: head-in 0.5s var(--ease-out) forwards;
-    animation-delay: calc(var(--base-delay) + 3s);
+       the line rather than appearing beside it. The tip (248,132) is both the
+       rightmost and the highest point of the chevron's box. */
+    transform-origin: 100% 0%;
+    animation:
+      head-in 0.5s var(--ease-out) forwards,
+      head-ping 6.4s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--base-delay) + 3s), calc(var(--base-delay) + 4s);
   }
 
-  /* Long dwell between passes — an occasional glint, not a running light. */
+  /* ---- the loop: one comet, three parts ----
+     Long dwell between passes — an occasional journey, not a running light.
+     The trail (.glint) and its head (.spark) share the 6.4s clock and the same
+     14%→64% travel window, so the dot always sits at the tip of the streak. */
+
   .glint {
     stroke-dasharray: 0.16 0.84;
     stroke-dashoffset: 0.16;
     opacity: 0;
     animation: az-glint 6.4s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--base-delay) + 4s);
+  }
+
+  .spark {
+    opacity: 0;
+    offset-path: path('M191 137 C 204 146, 228 147, 248 132');
+    offset-rotate: 0deg;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: az-spark 6.4s var(--ease-in-out) infinite;
     animation-delay: calc(var(--base-delay) + 4s);
   }
 
@@ -342,6 +388,36 @@
     54% { opacity: 0.95; }
     64%, 100% { stroke-dashoffset: -0.84; opacity: 0; }
   }
+  /* offset-distance is only pinned at 14% and 64% — the frames in between
+     carry opacity/scale only, so the travel stays one uninterrupted ease. */
+  @keyframes az-spark {
+    0%, 14% { offset-distance: 0%; opacity: 0; transform: scale(0.3); }
+    22% { opacity: 1; transform: scale(1); }
+    56% { opacity: 1; transform: scale(1); }
+    64% { offset-distance: 100%; opacity: 1; transform: scale(1.45); }
+    73%, 100% { offset-distance: 100%; opacity: 0; transform: scale(0.3); }
+  }
+  /* The recoil as the spark pushes off the A. */
+  @keyframes a-depart {
+    0%, 10% { transform: none; }
+    17% { transform: translate(-1.6px, 1.2px) scale(0.97); }
+    30%, 100% { transform: none; }
+  }
+  /* The impact: the point takes the hit, then settles. */
+  @keyframes head-ping {
+    0%, 58% { transform: scale(1); }
+    66% { transform: scale(1.22); }
+    80%, 100% { transform: scale(1); }
+  }
+  /* And the Z lights up, because that's the whole point of the arc. */
+  @keyframes z-arrive {
+    0%, 58% { transform: none; filter: none; }
+    68% {
+      transform: translateY(-2px) scale(1.07);
+      filter: drop-shadow(0 0 7px rgba(234, 122, 44, 0.65));
+    }
+    86%, 100% { transform: none; filter: none; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .phone,
@@ -363,7 +439,8 @@
       filter: none;
       animation: none;
     }
-    .glint {
+    .glint,
+    .spark {
       display: none;
     }
   }

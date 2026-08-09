@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import Logo from './lib/Logo.svelte';
+  import CornerMark from './lib/CornerMark.svelte';
   import AdWall from './lib/AdWall.svelte';
   import Particles from './lib/Particles.svelte';
   import Teasers from './lib/Teasers.svelte';
@@ -64,6 +65,10 @@
     <div class="vignette"></div>
     <div class="grain"></div>
   </div>
+
+  <!-- Pinned to the opposite corner from the signature line: the mark holds
+       the top-left, the credit holds the bottom-right. -->
+  <CornerMark delay={900} />
 
   <!-- ---------- the one banner ---------- -->
   <section class="banner">
