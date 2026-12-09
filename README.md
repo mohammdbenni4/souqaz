@@ -1,7 +1,7 @@
 # Souq AZ — Coming Soon
 
 Single-screen teaser page for **سوق AZ**, a classified-ads platform (إعلانات مبوّبة).
-Arabic, RTL, one banner, no countdown — just the mark, the promise, and a way to reach you.
+Arabic, RTL, one banner, no countdown: just the mark and the promise.
 
 ## Run
 
@@ -18,8 +18,6 @@ npm run preview
 
 | What | Where |
 | --- | --- |
-| WhatsApp number & pre-filled message | [src/config.js](src/config.js) |
-| Owner credit in the footer | [src/config.js](src/config.js) (`OWNER`) |
 | Teasing phrases that cycle | [src/lib/Teasers.svelte](src/lib/Teasers.svelte) (`phrases`) |
 | Headline / subtitle | [src/App.svelte](src/App.svelte) (`.banner`) |
 | Brand colours, fonts, motion easings | [src/app.css](src/app.css) (`:root`) |

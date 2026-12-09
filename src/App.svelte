@@ -6,8 +6,6 @@
   import Particles from './lib/Particles.svelte';
   import Teasers from './lib/Teasers.svelte';
   import Doodles from './lib/Doodles.svelte';
-  import WhatsAppButton from './lib/WhatsAppButton.svelte';
-  import { OWNER } from './config.js';
 
   let stage;
 
@@ -66,8 +64,7 @@
     <div class="grain"></div>
   </div>
 
-  <!-- Pinned to the opposite corner from the signature line: the mark holds
-       the top-left, the credit holds the bottom-right. -->
+  <!-- Pinned to the top-left corner, outside the banner's flow. -->
   <CornerMark delay={900} />
 
   <!-- ---------- the one banner ---------- -->
@@ -81,16 +78,7 @@
     <p class="sub">منصّة الإعلانات المبوّبة</p>
 
     <Teasers />
-
-    <WhatsAppButton />
   </section>
-
-  <!-- Signature line: pinned to the corner, deliberately quiet. -->
-  <footer class="footer">
-    <p class="credit">
-      مبرمج ومملوك لـ <span class="lat owner">{OWNER}</span>
-    </p>
-  </footer>
 </main>
 
 <style>
@@ -100,8 +88,7 @@
 
     position: relative;
     display: grid;
-    /* One row: the banner owns the viewport. The signature line is pinned to
-       the viewport, not stacked. */
+    /* One row: the banner owns the viewport. */
     grid-template-rows: 1fr;
     min-height: 100svh;
     overflow: hidden;
@@ -259,10 +246,9 @@
     align-items: center;
     justify-content: center;
     gap: clamp(0.5rem, 1.6vh, 1rem);
-    /* Bottom padding keeps the CTA clear of the pinned credit line on short
-       viewports; the side padding respects notch insets in landscape. */
+    /* The side padding respects notch insets in landscape. */
     padding: clamp(1.25rem, 4vh, 2.5rem) max(1.25rem, env(safe-area-inset-right))
-      clamp(2.75rem, 7vh, 4rem) max(1.25rem, env(safe-area-inset-left));
+      clamp(1.25rem, 4vh, 2.5rem) max(1.25rem, env(safe-area-inset-left));
     text-align: center;
     transform: translate3d(calc(var(--px) * -9px), calc(var(--py) * -5px), 0);
   }
@@ -317,32 +303,6 @@
     color: var(--text);
     opacity: 0;
     animation: rise-in 1.1s var(--ease-out) 2.75s forwards;
-  }
-
-  /* ---------- footer ---------- */
-
-  .footer {
-    position: fixed;
-    z-index: 3;
-    right: max(0.75rem, env(safe-area-inset-right));
-    bottom: max(0.7rem, env(safe-area-inset-bottom));
-    opacity: 0;
-    /* Lands after the CTA — the last thing to arrive should be the quietest. */
-    animation: rise-in 1.2s var(--ease-out) 4.2s forwards;
-  }
-
-  .credit {
-    margin: 0;
-    font-size: 0.63rem;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-    color: var(--text-dim);
-  }
-  .owner {
-    font-weight: 600;
-    color: var(--text-soft);
   }
 
   /* ---------- keyframes ---------- */
@@ -438,9 +398,6 @@
     .rule {
       width: min(200px, 46vw);
     }
-    .credit {
-      font-size: 0.58rem;
-    }
   }
 
   /* Landscape phones: height, not width, is the constraint. Everything
@@ -449,7 +406,7 @@
     .banner {
       gap: 0.25rem;
       padding-top: 0.75rem;
-      padding-bottom: 3.25rem;
+      padding-bottom: 0.75rem;
     }
     .headline {
       margin-top: 0.35rem;
@@ -471,8 +428,7 @@
     .horizon,
     .floor,
     .headline,
-    .sub,
-    .footer {
+    .sub {
       opacity: 1;
       animation: none;
       transform: none;
