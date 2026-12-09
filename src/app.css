@@ -27,12 +27,6 @@
   --orange-300: #ffb27a;
   --orange-100: #ffe6d1;
 
-  /* WhatsApp brand green — scoped to the contact chip only, so the orange
-     stays the page's single accent. */
-  --wa-500: #25d366;
-  --wa-600: #14ac5a;
-  --wa-700: #0b7f43;
-
   /* Surfaces */
   --paper: #f7f6f1;
   --paper-hi: #fdfcfa;
